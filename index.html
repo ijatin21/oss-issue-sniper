@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSS Issue Sniper</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0c16;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 85% 0%, rgba(6, 182, 212, 0.16), transparent 55%);
+      color: #f8fafc;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+    .glass-card {
+      background: rgba(19, 22, 38, 0.82);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-violet-500/30">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-7">
+    <!-- Bold Minimal Header -->
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-xs font-semibold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          LIVE GITHUB SNIPER
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          OSS Issue <span class="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">Sniper</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-400">Find fresh, unclaimed GitHub issues that actually get merged—with instant repo Bus Factor.</p>
+      </div>
+    </header>
+
+    <!-- Clean Filter Bar (Queries only on Snipe click + smart caching) -->
+    <form id="searchForm" class="glass-card border border-indigo-400/20 rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl shadow-violet-950/30">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+        <!-- Organization Picker -->
+        <div class="lg:col-span-4">
+          <label for="orgSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Organization</label>
+          <select id="orgSelect" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
+            <option value="">Any Organization</option>
+            <option value="fastapi">fastapi</option>
+            <option value="astral-sh">astral-sh</option>
+            <option value="vercel">vercel</option>
+            <option value="containers">containers (Podman)</option>
+            <option value="huggingface">huggingface</option>
+            <option value="apache">apache</option>
+            <option value="kubernetes">kubernetes</option>
+            <option value="openMF">openMF (Mifos)</option>
+            <option value="metabrainz">metabrainz</option>
+            <option value="__custom__">Custom org...</option>
+          </select>
+          <input id="customOrgInput" type="text" placeholder="Type org name (e.g. google)" class="hidden mt-2.5 w-full bg-[#0d1020] border border-violet-400/40 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 mono placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <!-- Language -->
+        <div class="lg:col-span-3">
+          <label for="langSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Language</label>
+          <select id="langSelect" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
+            <option value="">Any Language</option>
+            <option value="python" selected>Python</option>
+            <option value="typescript">TypeScript</option>
+            <option value="javascript">JavaScript</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+            <option value="kotlin">Kotlin</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+          </select>
+        </div>
+
+        <!-- Raised By -->
+        <div class="lg:col-span-3">
+          <label for="authorFilter" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Raised By</label>
+          <select id="authorFilter" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
+            <option value="trusted">Maintainers &amp; Contributors</option>
+            <option value="maintainer">Maintainers Only</option>
+            <option value="contributor">Long-Time Contributors</option>
+            <option value="all">Anyone</option>
+          </select>
+        </div>
+
+        <!-- Snipe CTA -->
+        <div class="lg:col-span-2 flex items-end">
+          <button id="snipeBtn" type="submit" class="w-full px-5 py-3 rounded-2xl text-sm sm:text-base font-bold bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-500 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 transition">
+            Snipe
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Toggles + Status -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm text-slate-400">
+        <div class="flex flex-wrap items-center gap-5">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+            <input id="zeroCommentsToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+            <span>0 comments only</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+            <input id="goodFirstToggle" type="checkbox" checked class="w-4 h-4 accent-violet-400 rounded" />
+            <span>good first issue</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="statusText" class="text-sm text-slate-400">Loading issues...</span>
+          <span id="quotaPill" class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-xs mono text-indigo-300" title="Rolling 1-hour limit for uncached GitHub requests">25/25 left/hr</span>
+        </div>
+      </div>
+    </form>
+
+    <!-- Friendly Notice Banner (Only appears if GitHub temporarily throttles) -->
+    <div id="errorBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 px-5 py-3.5 text-sm text-amber-200 flex flex-wrap items-center justify-between gap-3">
+      <span id="errorMsg">GitHub is taking a short breather — wait a few seconds and click Snipe again.</span>
+      <button id="openTokenFromBanner" type="button" class="text-xs font-semibold underline text-cyan-300 hover:text-cyan-200">Optional: unlock higher limit</button>
+    </div>
+
+    <!-- Issue Cards -->
+    <section id="issuesList" class="space-y-4"></section>
+  </div>
+
+  <!-- Optional Token Modal (only surfaced if needed) -->
+  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121526] border border-indigo-400/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Boost GitHub Limit (Optional)</h2>
+        <button id="closeTokenBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        GitHub limits anonymous searches to 10 per minute. If you search a lot, paste any free read-only GitHub token here (stays in your browser only).
+      </p>
+      <input id="tokenInput" type="password" placeholder="ghp_... or github_pat_..." class="w-full bg-[#0b0d19] border border-indigo-400/30 rounded-xl px-4 py-3 text-sm text-slate-100 mono focus:outline-none focus:border-cyan-400" />
+      <div class="flex justify-between items-center pt-1">
+        <button id="removeTokenBtn" type="button" class="text-sm text-rose-400 hover:text-rose-300">Clear</button>
+        <div class="flex gap-2.5">
+          <button id="cancelTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm bg-slate-800 text-slate-200">Cancel</button>
+          <button id="saveTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastMsg" class="px-4 py-2.5 rounded-2xl bg-[#16192e] border border-violet-400/40 text-sm font-medium text-white shadow-2xl">Done</div>
+  </div>
+
+  <script>
+    const MAINTAINER_ROLES = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+    const HOUR_MS = 3600000;
+    const RATE_STORAGE_KEY = 'oss_sniper_rate_v1';
+
+    function getHourlyLimit() {
+      return state.token ? 500 : 25;
+    }
+
+    function getRateTimestamps() {
+      const cutoff = Date.now() - HOUR_MS;
+      try {
+        const raw = JSON.parse(localStorage.getItem(RATE_STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw.filter(t => typeof t === 'number' && t > cutoff) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRateTimestamps(list) {
+      try { localStorage.setItem(RATE_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function updateQuotaUI() {
+      const limit = getHourlyLimit();
+      const used = getRateTimestamps().length;
+      const left = Math.max(0, limit - used);
+      const pill = el('quotaPill');
+      if (!pill) return;
+      pill.textContent = `${left}/${limit} left/hr`;
+      pill.className = left <= 3
+        ? 'px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-xs mono text-amber-300'
+        : 'px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-xs mono text-indigo-300';
+    }
+
+    function consumeRateBudget(cost = 1) {
+      const limit = getHourlyLimit();
+      const stamps = getRateTimestamps();
+      if (stamps.length + cost > limit) {
+        const oldest = stamps[0] || Date.now();
+        const waitMins = Math.max(1, Math.ceil((oldest + HOUR_MS - Date.now()) / 60000));
+        updateQuotaUI();
+        return { ok: false, waitMins };
+      }
+      const now = Date.now();
+      for (let i = 0; i < cost; i++) stamps.push(now);
+      saveRateTimestamps(stamps);
+      updateQuotaUI();
+      return { ok: true };
+    }
+
+    const state = {
+      rawIssues: [],
+      searchCache: {},
+      auditCache: {},
+      token: ''
+    };
+
+    const el = id => document.getElementById(id);
+
+    function showToast(msg) {
+      el('toastMsg').textContent = msg;
+      el('toast').classList.remove('opacity-0', 'translate-y-2');
+      setTimeout(() => el('toast').classList.add('opacity-0', 'translate-y-2'), 2300);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function daysAgo(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? 999 : Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+    }
+
+    function fmtAge(iso) {
+      const d = daysAgo(iso);
+      if (d === 0) return 'today';
+      if (d < 30) return `${d}d ago`;
+      return `${Math.floor(d / 30)}mo ago`;
+    }
+
+    function fmtMedian(hrs) {
+      if (hrs === null || hrs === undefined) return '—';
+      return hrs < 24 ? `${Math.max(1, Math.round(hrs))}h` : `${(hrs / 24).toFixed(1)}d`;
+    }
+
+    function ghHeaders() {
+      const h = { Accept: 'application/vnd.github+json' };
+      if (state.token) h.Authorization = `Bearer ${state.token}`;
+      return h;
+    }
+
+    function getSelectedOrg() {
+      const val = el('orgSelect').value;
+      if (val === '__custom__') return el('customOrgInput').value.trim().replace(/^@/, '');
+      return val;
+    }
+
+    function repoFromUrl(url) {
+      return String(url || '').split('/repos/')[1] || 'unknown/repo';
+    }
+
+    function classifyAuthor(assoc) {
+      if (MAINTAINER_ROLES.has(assoc)) {
+        return { kind: 'maintainer', label: 'Maintainer', cls: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30', pts: 28 };
+      }
+      if (assoc === 'CONTRIBUTOR') {
+        return { kind: 'contributor', label: 'Long-time Contributor', cls: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/30', pts: 20 };
+      }
+      return { kind: 'community', label: 'Community', cls: 'bg-slate-800 text-slate-400 border-slate-700', pts: 6 };
+    }
+
+    function scoreIssue(issue, audit) {
+      let score = 20;
+      const auth = classifyAuthor(issue.author_association);
+      score += auth.pts;
+
+      if (issue.comments === 0) score += 22;
+      else if (issue.comments <= 2) score += 10;
+
+      const age = daysAgo(issue.created_at);
+      if (age <= 14) score += 16;
+      else if (age <= 45) score += 10;
+      else if (age > 120) score -= 10;
+
+      if ((issue.body || '').trim().length >= 160) score += 10;
+
+      if (audit) {
+        if (audit.mergeRate >= 70) score += 10;
+        else if (audit.mergeRate < 35) score -= 15;
+        if (audit.busFactor === 1) score -= 8;
+        else if (audit.busFactor >= 3) score += 5;
+      }
+
+      return { score: Math.max(5, Math.min(99, Math.round(score))), auth };
+    }
+
+    async function runSearch() {
+      const org = getSelectedOrg();
+      const lang = el('langSelect').value;
+      const zeroComments = el('zeroCommentsToggle').checked;
+      const goodFirst = el('goodFirstToggle').checked;
+
+      const days = org ? 180 : 45;
+      const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+
+      const q = ['is:issue', 'is:open', 'no:assignee', `created:>=${since}`];
+      if (org) q.push(`org:${org}`);
+      if (lang) q.push(`language:${lang}`);
+      if (goodFirst) q.push('label:"good first issue"');
+      if (zeroComments) q.push('comments:0');
+
+      const queryKey = q.join(' ');
+      el('errorBanner').classList.add('hidden');
+
+      // Serve instantly from cache if same query was already fetched
+      if (state.searchCache[queryKey]) {
+        state.rawIssues = state.searchCache[queryKey];
+        renderIssues();
+        return;
+      }
+
+      const budget = consumeRateBudget(1);
+      if (!budget.ok) {
+        el('errorMsg').textContent = `Hourly search limit reached (${getHourlyLimit()}/hr). Cached searches still work, or try again in ~${budget.waitMins} min.`;
+        el('errorBanner').classList.remove('hidden');
+        el('statusText').textContent = 'Hourly limit reached';
+        return;
+      }
+
+      el('snipeBtn').disabled = true;
+      el('snipeBtn').textContent = 'Sniping...';
+      el('statusText').textContent = org ? `Searching ${org}...` : 'Searching GitHub...';
+
+      try {
+        const url = `https://api.github.com/search/issues?q=${encodeURIComponent(queryKey)}&sort=created&order=desc&per_page=30`;
+        const res = await fetch(url, { headers: ghHeaders() });
+        if (!res.ok) {
+          if (res.status === 403) {
+            throw new Error('GitHub paused rapid searches for a few seconds — wait ~20s and click Snipe again.');
+          }
+          throw new Error(`Could not load issues right now (${res.status}).`);
+        }
+        const data = await res.json();
+        const items = data.items || [];
+        state.searchCache[queryKey] = items;
+        state.rawIssues = items;
+        renderIssues();
+      } catch (err) {
+        el('errorMsg').textContent = err.message || 'Could not reach GitHub right now.';
+        el('errorBanner').classList.remove('hidden');
+        el('statusText').textContent = 'Paused';
+      } finally {
+        el('snipeBtn').disabled = false;
+        el('snipeBtn').textContent = 'Snipe';
+      }
+    }
+
+    async function fetchAudit(repo) {
+      if (state.auditCache[repo]) return state.auditCache[repo];
+      const budget = consumeRateBudget(2);
+      if (!budget.ok) {
+        throw new Error(`Hourly limit reached (${getHourlyLimit()}/hr) — resets in ~${budget.waitMins} min.`);
+      }
+      const [contribRes, prRes] = await Promise.all([
+        fetch(`https://api.github.com/repos/${repo}/contributors?per_page=15`, { headers: ghHeaders() }),
+        fetch(`https://api.github.com/repos/${repo}/pulls?state=closed&per_page=20`, { headers: ghHeaders() })
+      ]);
+      if (contribRes.status === 403 || prRes.status === 403) {
+        throw new Error('GitHub is cooling down — wait a moment and try again.');
+      }
+
+      const contributors = contribRes.ok ? await contribRes.json() : [];
+      const prs = prRes.ok ? await prRes.json() : [];
+
+      const total = Array.isArray(contributors) ? contributors.reduce((s, c) => s + (c.contributions || 0), 0) : 0;
+      let acc = 0, busFactor = 0;
+      if (total > 0) {
+        for (const c of contributors) {
+          acc += c.contributions || 0;
+          busFactor++;
+          if (acc / total >= 0.5) break;
+        }
+      } else {
+        busFactor = 1;
+      }
+      const topShare = total > 0 && contributors[0] ? Math.round((contributors[0].contributions / total) * 100) : 100;
+
+      const prList = Array.isArray(prs) ? prs : [];
+      const merged = prList.filter(p => Boolean(p.merged_at));
+      const mergeRate = prList.length ? Math.round((merged.length / prList.length) * 100) : 0;
+      const hours = merged.map(p => (new Date(p.merged_at) - new Date(p.created_at)) / 3600000).filter(h => h >= 0).sort((a, b) => a - b);
+      const medianHours = hours.length ? hours[Math.floor(hours.length / 2)] : null;
+
+      const audit = { busFactor, topShare, mergeRate, medianHours };
+      state.auditCache[repo] = audit;
+      return audit;
+    }
+
+    function renderIssues() {
+      const filter = el('authorFilter').value;
+      let items = state.rawIssues.map(issue => {
+        const repo = repoFromUrl(issue.repository_url);
+        const audit = state.auditCache[repo] || null;
+        return { issue, repo, audit, ...scoreIssue(issue, audit) };
+      });
+
+      if (filter === 'trusted') items = items.filter(x => x.auth.kind === 'maintainer' || x.auth.kind === 'contributor');
+      else if (filter === 'maintainer') items = items.filter(x => x.auth.kind === 'maintainer');
+      else if (filter === 'contributor') items = items.filter(x => x.auth.kind === 'contributor');
+
+      items.sort((a, b) => b.score - a.score);
+
+      el('statusText').textContent = `${items.length} high-signal issues found`;
+
+      if (!items.length) {
+        el('issuesList').innerHTML = `
+          <div class="glass-card border border-indigo-400/20 rounded-3xl p-10 text-center text-base text-slate-400">
+            No matching issues for this filter. Try unchecking <strong class="text-slate-200">good first issue</strong> or switching <strong class="text-slate-200">Raised By</strong> to <em class="text-slate-200">Anyone</em>, then hit <strong class="text-violet-300">Snipe</strong>.
+          </div>`;
+        return;
+      }
+
+      el('issuesList').innerHTML = items.map(({ issue, repo, audit, score, auth }) => {
+        const scoreCls = score >= 75
+          ? 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 text-emerald-300 border-emerald-400/40'
+          : score >= 55
+            ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
+            : 'bg-slate-800 text-slate-300 border-slate-700';
+
+        const auditRow = audit ? `
+          <div class="mt-4 pt-3.5 border-t border-indigo-400/15 flex flex-wrap items-center gap-6 text-sm mono">
+            <span class="text-slate-300">Bus Factor: <strong class="${audit.busFactor === 1 ? 'text-rose-400' : 'text-emerald-400'}">${audit.busFactor}</strong> <span class="text-slate-500">(${audit.topShare}% top dev)</span></span>
+            <span class="text-slate-300">PR Merge Rate: <strong class="text-cyan-300">${audit.mergeRate}%</strong></span>
+            <span class="text-slate-300">Median Merge: <strong class="text-violet-300">${fmtMedian(audit.medianHours)}</strong></span>
+          </div>` : '';
+
+        return `
+        <article class="glass-card border border-indigo-400/20 hover:border-violet-400/50 rounded-3xl p-5 sm:p-6 transition shadow-lg shadow-black/20">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+                <span class="mono font-medium text-cyan-300">${esc(repo)}</span>
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${auth.cls}">${auth.label}</span>
+                <span class="text-slate-500">${fmtAge(issue.created_at)}</span>
+              </div>
+              <a href="${esc(issue.html_url)}" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-lg font-semibold text-white hover:text-violet-300 transition leading-snug">
+                ${esc(issue.title)}
+              </a>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="px-3 py-1.5 rounded-xl border mono text-sm font-bold ${scoreCls}" title="Estimated merge likelihood">
+                ${score}% match
+              </span>
+              <button type="button" data-audit="${esc(repo)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 transition">
+                ${audit ? 'Audited ✓' : 'Bus Factor'}
+              </button>
+            </div>
+          </div>
+          ${auditRow}
+        </article>`;
+      }).join('');
+    }
+
+    // Events (No auto-spam on every dropdown change — only when Snipe is clicked!)
+    el('orgSelect').addEventListener('change', () => {
+      const isCustom = el('orgSelect').value === '__custom__';
+      el('customOrgInput').classList.toggle('hidden', !isCustom);
+      if (isCustom) el('customOrgInput').focus();
+    });
+
+    el('searchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      runSearch();
+    });
+
+    // Filtering by author is 100% instant & client-side (zero API calls!)
+    el('authorFilter').addEventListener('change', renderIssues);
+
+    el('issuesList').addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-audit]');
+      if (!btn) return;
+      const repo = btn.dataset.audit;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      try {
+        await fetchAudit(repo);
+        renderIssues();
+      } catch (err) {
+        showToast(err.message || 'Audit paused');
+        btn.disabled = false;
+        btn.textContent = 'Bus Factor';
+      }
+    });
+
+    // Optional Token Modal (only opened from banner if needed)
+    const closeToken = () => el('tokenModal').classList.add('hidden');
+    el('openTokenFromBanner').addEventListener('click', () => {
+      el('tokenInput').value = state.token;
+      el('tokenModal').classList.remove('hidden');
+    });
+    el('closeTokenBtn').addEventListener('click', closeToken);
+    el('cancelTokenBtn').addEventListener('click', closeToken);
+    el('saveTokenBtn').addEventListener('click', () => {
+      state.token = el('tokenInput').value.trim();
+      try { localStorage.setItem('oss_sniper_token', state.token); } catch (e) {}
+      closeToken();
+      updateQuotaUI(); showToast(state.token ? 'Higher limit unlocked (500/hr)!' : 'Token cleared');
+    });
+    el('removeTokenBtn').addEventListener('click', () => {
+      state.token = '';
+      try { localStorage.removeItem('oss_sniper_token'); } catch (e) {}
+      updateQuotaUI();
+      closeToken();
+      showToast('Token cleared');
+    });
+
+    try { state.token = localStorage.getItem('oss_sniper_token') || ''; } catch (e) {}
+    updateQuotaUI();
+    runSearch();
+  </script>
+</body>
+</html>
