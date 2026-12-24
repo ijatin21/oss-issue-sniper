@@ -9,44 +9,221 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      color-scheme: dark;
+      --gold: #c9a555;
+      --gold-soft: #dfc382;
+      --obsidian: #070709;
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #0b0c16;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
-        radial-gradient(ellipse 65% 45% at 85% 0%, rgba(6, 182, 212, 0.16), transparent 55%);
-      color: #f8fafc;
+      background-color: var(--obsidian);
+      color: #f3f1ec;
+      overflow-x: hidden;
     }
+
     .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; }
-    .glass-card {
-      background: rgba(19, 22, 38, 0.82);
-      backdrop-filter: blur(12px);
+
+    /* Ambient Liquid Gold Orbs (subtle, never too bright) */
+    .liquid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(201, 165, 85, 0.14) 0%, rgba(140, 105, 38, 0.05) 55%, transparent 75%);
+      animation: liquidFloatA 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      top: 18%;
+      right: -120px;
+      background: radial-gradient(circle, rgba(186, 146, 68, 0.11) 0%, rgba(92, 68, 24, 0.04) 55%, transparent 75%);
+      animation: liquidFloatB 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 420px;
+      height: 420px;
+      bottom: -140px;
+      left: 32%;
+      background: radial-gradient(circle, rgba(215, 182, 108, 0.08) 0%, rgba(80, 62, 26, 0.03) 55%, transparent 75%);
+      animation: liquidFloatC 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes liquidFloatA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(70px, 45px, 0) scale(1.12); }
+      100% { transform: translate3d(-25px, 90px, 0) scale(0.96); }
+    }
+
+    @keyframes liquidFloatB {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-80px, 60px, 0) scale(1.1); }
+      100% { transform: translate3d(30px, -40px, 0) scale(0.94); }
+    }
+
+    @keyframes liquidFloatC {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(60px, -55px, 0) scale(1.15); }
+      100% { transform: translate3d(-60px, -20px, 0) scale(0.95); }
+    }
+
+    /* Liquid Glass Surface */
+    .liquid-glass {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 250, 238, 0.045) 0%,
+        rgba(201, 165, 85, 0.028) 48%,
+        rgba(14, 14, 18, 0.78) 100%
+      );
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid rgba(201, 165, 85, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(240, 218, 165, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+        0 18px 42px rgba(0, 0, 0, 0.58);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Cursor-reactive liquid refraction layer */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(223, 195, 130, 0.10),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .liquid-glass:hover::before {
+      opacity: 1;
+    }
+
+    /* Slow liquid specular sheen sweep */
+    .liquid-sheen::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -40%;
+      width: 45%;
+      height: 220%;
+      pointer-events: none;
+      background: linear-gradient(
+        105deg,
+        transparent 0%,
+        rgba(240, 218, 165, 0.05) 45%,
+        rgba(255, 245, 220, 0.09) 50%,
+        rgba(240, 218, 165, 0.04) 55%,
+        transparent 100%
+      );
+      transform: rotate(18deg) translateX(-160%);
+      animation: liquidSweep 9s ease-in-out infinite;
+    }
+
+    @keyframes liquidSweep {
+      0%, 62% { transform: rotate(18deg) translateX(-160%); }
+      100%    { transform: rotate(18deg) translateX(420%); }
+    }
+
+    .issue-card:hover {
+      border-color: rgba(201, 165, 85, 0.38);
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(240, 218, 165, 0.20),
+        0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #b58f3d 0%, #d4b264 52%, #9a762c 100%);
+      color: #09090b;
+      box-shadow: inset 0 1px 0 rgba(255, 246, 218, 0.45), 0 8px 22px rgba(181, 143, 61, 0.22);
+    }
+    .gold-btn:hover {
+      filter: brightness(1.07);
+    }
+
+    .gold-input {
+      background: rgba(10, 10, 13, 0.85);
+      border: 1px solid rgba(201, 165, 85, 0.20);
+      color: #f3f1ec;
+    }
+    .gold-input:focus {
+      outline: none;
+      border-color: rgba(212, 178, 100, 0.55);
+      box-shadow: 0 0 0 3px rgba(201, 165, 85, 0.10);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .liquid-orb, .liquid-sheen::after { animation: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-violet-500/30">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-7">
-    <!-- Bold Minimal Header -->
+<body class="min-h-screen antialiased selection:bg-[#c9a555]/30">
+  <!-- Liquid Glass Ambient Background -->
+  <div class="liquid-bg" aria-hidden="true">
+    <div class="liquid-orb orb-1"></div>
+    <div class="liquid-orb orb-2"></div>
+    <div class="liquid-orb orb-3"></div>
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-7">
+    <!-- Minimal Black-Gold Header + Source Switcher -->
     <header class="flex flex-wrap items-end justify-between gap-4">
       <div class="space-y-1.5">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-xs font-semibold tracking-wide">
-          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-          LIVE GITHUB SNIPER
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#c9a555]/10 border border-[#c9a555]/25 text-[#dfc382] text-xs font-semibold tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-[#d4b264]"></span>
+          LIVE GITHUB &amp; JIRA SNIPER
         </div>
-        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-          OSS Issue <span class="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-300 bg-clip-text text-transparent">Sniper</span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#f7f5f0]">
+          OSS Issue <span class="bg-gradient-to-r from-[#e5cc90] via-[#c9a555] to-[#9f7d36] bg-clip-text text-transparent">Sniper</span>
         </h1>
-        <p class="text-sm sm:text-base text-slate-400">Find fresh, unclaimed GitHub issues that actually get merged—with instant repo Bus Factor.</p>
+        <p class="text-sm sm:text-base text-zinc-400">Find fresh, unclaimed GitHub &amp; Jira issues with no open PRs—plus instant repo Bus Factor.</p>
+      </div>
+
+      <!-- Liquid Glass Source Toggle -->
+      <div class="liquid-glass inline-flex p-1 rounded-2xl">
+        <button id="tabGithub" type="button" class="px-4 py-2 rounded-xl text-sm font-bold gold-btn transition">
+          GitHub
+        </button>
+        <button id="tabJira" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-zinc-400 hover:text-[#e5cc90] transition">
+          Jira
+        </button>
       </div>
     </header>
 
-    <!-- Clean Filter Bar (Queries only on Snipe click + smart caching) -->
-    <form id="searchForm" class="glass-card border border-indigo-400/20 rounded-3xl p-5 sm:p-6 space-y-4 shadow-2xl shadow-violet-950/30">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
-        <!-- Organization Picker -->
-        <div class="lg:col-span-4">
-          <label for="orgSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Organization</label>
-          <select id="orgSelect" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
+    <!-- Main Liquid Glass Filter Bar -->
+    <form id="searchForm" class="liquid-glass liquid-sheen rounded-3xl p-5 sm:p-6 space-y-4">
+      <!-- GitHub Controls -->
+      <div id="githubControls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+        <div class="lg:col-span-3">
+          <label for="orgSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Org or Repo</label>
+          <select id="orgSelect" class="gold-input w-full rounded-2xl px-3 py-3 text-sm transition">
             <option value="">Any Organization</option>
             <option value="fastapi">fastapi</option>
             <option value="astral-sh">astral-sh</option>
@@ -57,15 +234,15 @@
             <option value="kubernetes">kubernetes</option>
             <option value="openMF">openMF (Mifos)</option>
             <option value="metabrainz">metabrainz</option>
-            <option value="__custom__">Custom org...</option>
+            <option value="metabrainz/picard">metabrainz/picard</option>
+            <option value="__custom__">Custom org or repo...</option>
           </select>
-          <input id="customOrgInput" type="text" placeholder="Type org name (e.g. google)" class="hidden mt-2.5 w-full bg-[#0d1020] border border-violet-400/40 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 mono placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input id="customOrgInput" type="text" placeholder="org or owner/repo" class="hidden gold-input mt-2.5 w-full rounded-2xl px-3.5 py-2.5 text-sm mono placeholder-zinc-500" />
         </div>
 
-        <!-- Language -->
         <div class="lg:col-span-3">
-          <label for="langSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Language</label>
-          <select id="langSelect" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
+          <label for="langSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Language</label>
+          <select id="langSelect" class="gold-input w-full rounded-2xl px-3 py-3 text-sm transition">
             <option value="">Any Language</option>
             <option value="python" selected>Python</option>
             <option value="typescript">TypeScript</option>
@@ -78,70 +255,161 @@
           </select>
         </div>
 
-        <!-- Raised By -->
-        <div class="lg:col-span-3">
-          <label for="authorFilter" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Raised By</label>
-          <select id="authorFilter" class="w-full bg-[#0d1020] border border-indigo-400/25 rounded-2xl px-4 py-3 text-sm sm:text-base text-slate-100 focus:outline-none focus:border-violet-400 transition">
-            <option value="trusted">Maintainers &amp; Contributors</option>
+        <div class="lg:col-span-4">
+          <label for="authorFilter" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Raised By</label>
+          <select id="authorFilter" class="gold-input w-full rounded-2xl px-3 py-3 text-sm transition">
+            <option value="trusted">Maintainers &amp; Long-Time Contributors</option>
             <option value="maintainer">Maintainers Only</option>
-            <option value="contributor">Long-Time Contributors</option>
+            <option value="contributor">Long-Time Contributors Only</option>
             <option value="all">Anyone</option>
           </select>
         </div>
 
-        <!-- Snipe CTA -->
         <div class="lg:col-span-2 flex items-end">
-          <button id="snipeBtn" type="submit" class="w-full px-5 py-3 rounded-2xl text-sm sm:text-base font-bold bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-500 hover:brightness-110 text-white shadow-lg shadow-violet-600/30 transition">
+          <button id="snipeBtn" type="submit" class="w-full px-5 py-3 rounded-2xl text-sm font-bold gold-btn transition">
             Snipe
           </button>
         </div>
       </div>
 
+      <!-- Simplified Jira Controls (Just type any org or repo!) -->
+      <div id="jiraControls" class="hidden space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+          <div class="lg:col-span-4">
+            <label for="jiraQueryInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Org, Repo, or Project</label>
+            <input id="jiraQueryInput" type="text" value="musicbrainz/picard" placeholder="e.g. musicbrainz/picard, kafka, fineract..." class="gold-input w-full rounded-2xl px-3.5 py-3 text-sm mono placeholder-zinc-500 transition" />
+          </div>
+
+          <div class="lg:col-span-2">
+            <label for="jiraTypeSelect" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Issue Type</label>
+            <select id="jiraTypeSelect" class="gold-input w-full rounded-2xl px-3 py-3 text-sm transition">
+              <option value="all">All Open</option>
+              <option value="Bug">Bugs</option>
+              <option value="Improvement">Improvements</option>
+              <option value="Task">Tasks</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-4">
+            <label for="jiraAuthorFilter" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">Raised By</label>
+            <select id="jiraAuthorFilter" class="gold-input w-full rounded-2xl px-3 py-3 text-sm transition">
+              <option value="trusted">Maintainers &amp; Long-Time Contributors</option>
+              <option value="maintainer">Maintainers Only</option>
+              <option value="contributor">Long-Time Contributors Only</option>
+              <option value="all">Anyone</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2 flex items-end">
+            <button id="snipeJiraBtn" type="submit" class="w-full px-5 py-3 rounded-2xl text-sm font-bold gold-btn transition">
+              Snipe Jira
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick-pick Jira chips + live resolved match -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-zinc-500 mr-1">Quick:</span>
+            <button type="button" data-jira-chip="musicbrainz/picard" class="px-2.5 py-1 rounded-full bg-[#c9a555]/12 border border-[#c9a555]/25 text-[#dfc382] hover:bg-[#c9a555]/22 mono transition">picard</button>
+            <button type="button" data-jira-chip="musicbrainz" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">musicbrainz</button>
+            <button type="button" data-jira-chip="listenbrainz" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">listenbrainz</button>
+            <button type="button" data-jira-chip="apache/fineract" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">fineract</button>
+            <button type="button" data-jira-chip="apache/kafka" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">kafka</button>
+            <button type="button" data-jira-chip="apache/spark" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">spark</button>
+            <button type="button" data-jira-chip="jenkins" class="px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:border-[#c9a555]/35 hover:text-[#dfc382] mono transition">jenkins</button>
+          </div>
+          <span id="jiraResolvedBadge" class="mono text-[#dfc382]/90">PICARD · tickets.metabrainz.org</span>
+        </div>
+      </div>
+
       <!-- Subtle Toggles + Status -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm text-slate-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-sm text-zinc-400">
         <div class="flex flex-wrap items-center gap-5">
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-            <input id="zeroCommentsToggle" type="checkbox" checked class="w-4 h-4 accent-cyan-400 rounded" />
+          <label class="flex items-center gap-2 cursor-pointer text-zinc-200 font-medium">
+            <input id="noOpenPrToggle" type="checkbox" checked class="w-4 h-4 accent-[#c9a555] rounded" />
+            <span>No open PR</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer text-zinc-300">
+            <input id="zeroCommentsToggle" type="checkbox" checked class="w-4 h-4 accent-[#c9a555] rounded" />
             <span>0 comments only</span>
           </label>
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300">
-            <input id="goodFirstToggle" type="checkbox" checked class="w-4 h-4 accent-violet-400 rounded" />
-            <span>good first issue</span>
+          <label class="flex items-center gap-2 cursor-pointer text-zinc-300">
+            <input id="goodFirstToggle" type="checkbox" checked class="w-4 h-4 accent-[#c9a555] rounded" />
+            <span id="goodFirstLabel">good first issue</span>
           </label>
         </div>
-        <div class="flex items-center gap-3">
-          <span id="statusText" class="text-sm text-slate-400">Loading issues...</span>
-          <span id="quotaPill" class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-xs mono text-indigo-300" title="Rolling 1-hour limit for uncached GitHub requests">25/25 left/hr</span>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="orgJiraJumpBtn" type="button" class="hidden px-2.5 py-1 rounded-full bg-[#c9a555]/12 border border-[#c9a555]/30 text-xs font-semibold text-[#dfc382] hover:bg-[#c9a555]/20 transition">
+            Open on Jira →
+          </button>
+          <button id="openJiraSettingsBtn" type="button" class="hidden text-xs font-semibold text-[#dfc382] hover:text-white underline underline-offset-4">
+            Proxy / Import JSON
+          </button>
+          <span id="statusText" class="text-sm text-zinc-400">Loading issues...</span>
+          <span id="quotaPill" class="px-2.5 py-0.5 rounded-full bg-[#c9a555]/10 border border-[#c9a555]/25 text-xs mono text-[#dfc382]" title="Rolling 1-hour limit for uncached GitHub requests">25/25 left/hr</span>
         </div>
       </div>
     </form>
 
     <!-- Friendly Notice Banner (Only appears if GitHub temporarily throttles) -->
-    <div id="errorBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 px-5 py-3.5 text-sm text-amber-200 flex flex-wrap items-center justify-between gap-3">
+    <div id="errorBanner" class="hidden liquid-glass rounded-2xl border-[#c9a555]/35 px-5 py-3.5 text-sm text-[#e5cc90] flex flex-wrap items-center justify-between gap-3">
       <span id="errorMsg">GitHub is taking a short breather — wait a few seconds and click Snipe again.</span>
-      <button id="openTokenFromBanner" type="button" class="text-xs font-semibold underline text-cyan-300 hover:text-cyan-200">Optional: unlock higher limit</button>
+      <button id="openTokenFromBanner" type="button" class="text-xs font-semibold underline text-[#dfc382] hover:text-white">Optional: unlock higher limit</button>
     </div>
 
     <!-- Issue Cards -->
     <section id="issuesList" class="space-y-4"></section>
   </div>
 
-  <!-- Optional Token Modal (only surfaced if needed) -->
-  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#121526] border border-indigo-400/30 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <!-- Optional GitHub Token Modal -->
+  <div id="tokenModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass rounded-3xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-bold text-white">Boost GitHub Limit (Optional)</h2>
-        <button id="closeTokenBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+        <button id="closeTokenBtn" type="button" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <p class="text-sm text-slate-300 leading-relaxed">
-        GitHub limits anonymous searches to 10 per minute. If you search a lot, paste any free read-only GitHub token here (stays in your browser only).
+      <p class="text-sm text-zinc-300 leading-relaxed">
+        GitHub limits anonymous searches to 10 per minute. Paste any free read-only GitHub token here to unlock 500/hr (stored in your browser only).
       </p>
-      <input id="tokenInput" type="password" placeholder="ghp_... or github_pat_..." class="w-full bg-[#0b0d19] border border-indigo-400/30 rounded-xl px-4 py-3 text-sm text-slate-100 mono focus:outline-none focus:border-cyan-400" />
+      <input id="tokenInput" type="password" placeholder="ghp_... or github_pat_..." class="gold-input w-full rounded-xl px-4 py-3 text-sm mono" />
       <div class="flex justify-between items-center pt-1">
         <button id="removeTokenBtn" type="button" class="text-sm text-rose-400 hover:text-rose-300">Clear</button>
         <div class="flex gap-2.5">
-          <button id="cancelTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm bg-slate-800 text-slate-200">Cancel</button>
-          <button id="saveTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 hover:bg-violet-500 text-white">Save</button>
+          <button id="cancelTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm bg-zinc-900 border border-zinc-700 text-zinc-200">Cancel</button>
+          <button id="saveTokenBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold gold-btn">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jira Proxy, Manual Override & JSON Import Modal -->
+  <div id="jiraModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="liquid-glass rounded-3xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Jira Proxy or JSON Import</h2>
+        <button id="closeJiraModalBtn" type="button" class="text-zinc-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-2">
+        <label for="jiraProxyInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Optional CORS Proxy / Backend URL</label>
+        <input id="jiraProxyInput" type="url" placeholder="https://your-worker.workers.dev/?url=" class="gold-input w-full rounded-xl px-4 py-2.5 text-sm mono" />
+        <p class="text-xs text-zinc-400">Add a backend or Cloudflare Worker URL prefix here to fetch Jira live in-browser.</p>
+      </div>
+      <div class="space-y-2 pt-1">
+        <div class="flex items-center justify-between">
+          <label for="jiraJsonInput" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400">Or Paste / Upload Jira Search JSON</label>
+          <label class="text-xs font-semibold text-[#dfc382] hover:text-white cursor-pointer underline">
+            Upload .json
+            <input id="jiraFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <textarea id="jiraJsonInput" rows="4" placeholder='Paste JSON from /rest/api/2/search?jql=... here' class="gold-input w-full rounded-xl px-4 py-2.5 text-xs mono"></textarea>
+      </div>
+      <div class="flex justify-between items-center pt-1">
+        <button id="clearJiraProxyBtn" type="button" class="text-sm text-rose-400 hover:text-rose-300">Clear proxy</button>
+        <div class="flex gap-2.5">
+          <button id="cancelJiraModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm bg-zinc-900 border border-zinc-700 text-zinc-200">Cancel</button>
+          <button id="saveJiraModalBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold gold-btn">Apply</button>
         </div>
       </div>
     </div>
@@ -149,13 +417,82 @@
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastMsg" class="px-4 py-2.5 rounded-2xl bg-[#16192e] border border-violet-400/40 text-sm font-medium text-white shadow-2xl">Done</div>
+    <div id="toastMsg" class="liquid-glass px-4 py-2.5 rounded-2xl text-sm font-medium text-[#f3f1ec]">Done</div>
   </div>
 
   <script>
     const MAINTAINER_ROLES = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
     const HOUR_MS = 3600000;
     const RATE_STORAGE_KEY = 'oss_sniper_rate_v1';
+    const JIRA_PROXY_KEY = 'oss_sniper_jira_proxy_v1';
+
+    // Smart OSS Jira Directory: type any org, repo, or project name to auto-resolve!
+    const JIRA_DIRECTORY = [
+      { name: 'MusicBrainz Picard', base: 'https://tickets.metabrainz.org', key: 'PICARD', repo: 'metabrainz/picard', aliases: ['picard', 'musicbrainz/picard', 'metabrainz/picard'] },
+      { name: 'MusicBrainz Server', base: 'https://tickets.metabrainz.org', key: 'MBS', repo: 'metabrainz/musicbrainz-server', aliases: ['musicbrainz', 'metabrainz', 'mbs', 'musicbrainz-server', 'metabrainz/musicbrainz-server'] },
+      { name: 'ListenBrainz', base: 'https://tickets.metabrainz.org', key: 'LB', repo: 'metabrainz/listenbrainz-server', aliases: ['listenbrainz', 'lb', 'metabrainz/listenbrainz-server', 'metabrainz/listenbrainz'] },
+      { name: 'BookBrainz', base: 'https://tickets.metabrainz.org', key: 'BB', repo: 'metabrainz/bookbrainz-site', aliases: ['bookbrainz', 'bb', 'metabrainz/bookbrainz-site'] },
+      { name: 'CritiqueBrainz', base: 'https://tickets.metabrainz.org', key: 'CB', repo: 'metabrainz/critiquebrainz', aliases: ['critiquebrainz', 'cb', 'metabrainz/critiquebrainz'] },
+      { name: 'AcousticBrainz', base: 'https://tickets.metabrainz.org', key: 'AB', repo: 'metabrainz/acousticbrainz-server', aliases: ['acousticbrainz', 'ab', 'metabrainz/acousticbrainz-server'] },
+      { name: 'Apache Fineract', base: 'https://issues.apache.org/jira', key: 'FINERACT', repo: 'apache/fineract', aliases: ['fineract', 'apache/fineract', 'mifos', 'openmf'] },
+      { name: 'Apache Kafka', base: 'https://issues.apache.org/jira', key: 'KAFKA', repo: 'apache/kafka', aliases: ['kafka', 'apache/kafka', 'apache'] },
+      { name: 'Apache Spark', base: 'https://issues.apache.org/jira', key: 'SPARK', repo: 'apache/spark', aliases: ['spark', 'apache/spark'] },
+      { name: 'Apache Flink', base: 'https://issues.apache.org/jira', key: 'FLINK', repo: 'apache/flink', aliases: ['flink', 'apache/flink'] },
+      { name: 'Apache Hadoop', base: 'https://issues.apache.org/jira', key: 'HADOOP', repo: 'apache/hadoop', aliases: ['hadoop', 'apache/hadoop'] },
+      { name: 'Apache Hive', base: 'https://issues.apache.org/jira', key: 'HIVE', repo: 'apache/hive', aliases: ['hive', 'apache/hive'] },
+      { name: 'Apache Cassandra', base: 'https://issues.apache.org/jira', key: 'CASSANDRA', repo: 'apache/cassandra', aliases: ['cassandra', 'apache/cassandra'] },
+      { name: 'Apache Lucene', base: 'https://issues.apache.org/jira', key: 'LUCENE', repo: 'apache/lucene', aliases: ['lucene', 'apache/lucene'] },
+      { name: 'Apache Solr', base: 'https://issues.apache.org/jira', key: 'SOLR', repo: 'apache/solr', aliases: ['solr', 'apache/solr'] },
+      { name: 'Apache Maven', base: 'https://issues.apache.org/jira', key: 'MNG', repo: 'apache/maven', aliases: ['maven', 'mng', 'apache/maven'] },
+      { name: 'Apache Arrow', base: 'https://issues.apache.org/jira', key: 'ARROW', repo: 'apache/arrow', aliases: ['arrow', 'apache/arrow'] },
+      { name: 'Jenkins', base: 'https://issues.jenkins.io', key: 'JENKINS', repo: 'jenkinsci/jenkins', aliases: ['jenkins', 'jenkinsci', 'jenkinsci/jenkins'] },
+      { name: 'Hibernate ORM', base: 'https://hibernate.atlassian.net', key: 'HHH', repo: 'hibernate/hibernate-orm', aliases: ['hibernate', 'hhh', 'hibernate/hibernate-orm'] },
+      { name: 'MongoDB Server', base: 'https://jira.mongodb.org', key: 'SERVER', repo: 'mongodb/mongo', aliases: ['mongodb', 'mongo', 'mongodb/mongo'] },
+      { name: 'Red Hat Podman', base: 'https://issues.redhat.com', key: 'PODMAN', repo: 'containers/podman', aliases: ['podman', 'containers/podman', 'containers'] },
+      { name: 'Spring / OpenJDK', base: 'https://bugs.openjdk.org', key: 'JDK', repo: 'openjdk/jdk', aliases: ['openjdk', 'jdk', 'openjdk/jdk'] }
+    ];
+
+    const ORG_TO_JIRA_QUERY = {
+      'metabrainz/picard': 'musicbrainz/picard',
+      metabrainz: 'musicbrainz',
+      apache: 'apache/kafka',
+      openMF: 'apache/fineract',
+      containers: 'containers/podman'
+    };
+
+    const KNOWN_JIRA_PREFIXES = {};
+    JIRA_DIRECTORY.forEach(item => { KNOWN_JIRA_PREFIXES[item.key] = item.base; });
+
+    const state = {
+      source: 'github',
+      rawIssues: [],
+      autoWidenedNote: '',
+      jiraIssues: [],
+      jiraBoard: JIRA_DIRECTORY[0],
+      jiraOpenPrKeys: new Set(),
+      ghGoodFirst: true,
+      jiraGoodFirst: false,
+      userPickedLang: false,
+      searchCache: {},
+      jiraCache: {},
+      jiraDiscoverCache: {},
+      openPrCache: {},
+      auditCache: {},
+      token: '',
+      jiraProxy: '',
+      toastTimer: null
+    };
+
+    const el = id => document.getElementById(id);
+
+    // Liquid Glass cursor refraction tracking
+    document.addEventListener('pointermove', e => {
+      const card = e.target.closest('.liquid-glass');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
 
     function getHourlyLimit() {
       return state.token ? 500 : 25;
@@ -183,8 +520,8 @@
       if (!pill) return;
       pill.textContent = `${left}/${limit} left/hr`;
       pill.className = left <= 3
-        ? 'px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-xs mono text-amber-300'
-        : 'px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-400/20 text-xs mono text-indigo-300';
+        ? 'px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/35 text-xs mono text-rose-300'
+        : 'px-2.5 py-0.5 rounded-full bg-[#c9a555]/10 border border-[#c9a555]/25 text-xs mono text-[#dfc382]';
     }
 
     function consumeRateBudget(cost = 1) {
@@ -203,19 +540,30 @@
       return { ok: true };
     }
 
-    const state = {
-      rawIssues: [],
-      searchCache: {},
-      auditCache: {},
-      token: ''
-    };
-
-    const el = id => document.getElementById(id);
-
     function showToast(msg) {
       el('toastMsg').textContent = msg;
       el('toast').classList.remove('opacity-0', 'translate-y-2');
-      setTimeout(() => el('toast').classList.add('opacity-0', 'translate-y-2'), 2300);
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el('toast').classList.add('opacity-0', 'translate-y-2'), 2400);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(label); } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function esc(s) {
@@ -223,12 +571,14 @@
     }
 
     function daysAgo(iso) {
+      if (!iso) return 999;
       const d = new Date(iso);
-      return isNaN(d) ? 999 : Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
+      return isNaN(d.getTime()) ? 999 : Math.max(0, Math.floor((Date.now() - d.getTime()) / 86400000));
     }
 
     function fmtAge(iso) {
       const d = daysAgo(iso);
+      if (d === 999) return '';
       if (d === 0) return 'today';
       if (d < 30) return `${d}d ago`;
       return `${Math.floor(d / 30)}mo ago`;
@@ -247,22 +597,206 @@
 
     function getSelectedOrg() {
       const val = el('orgSelect').value;
-      if (val === '__custom__') return el('customOrgInput').value.trim().replace(/^@/, '');
+      if (val === '__custom__') {
+        return el('customOrgInput').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '');
+      }
       return val;
+    }
+
+    function updateOrgJiraJump() {
+      const org = getSelectedOrg();
+      const mapped = ORG_TO_JIRA_QUERY[org];
+      const btn = el('orgJiraJumpBtn');
+      if (state.source === 'github' && mapped) {
+        btn.textContent = `Open ${org} on Jira →`;
+        btn.dataset.query = mapped;
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    // Resolve any typed org, repo, project key, or Jira URL into a Jira board config
+    function resolveJiraBoardSync(rawInput) {
+      const raw = String(rawInput || '').trim();
+      if (!raw) return JIRA_DIRECTORY[0];
+
+      // 1. Direct Jira URL pasted (e.g. https://tickets.metabrainz.org/projects/PICARD or https://issues.apache.org/jira/browse/KAFKA-123)
+      const urlMatch = raw.match(/^(https?:\/\/[^/\s]+(?:\/jira)?)(?:\/(?:browse|projects)\/([A-Za-z0-9_]+))?/i);
+      if (urlMatch && !/github\.com/i.test(raw)) {
+        const base = urlMatch[1].replace(/\/+$/, '');
+        const keyPart = urlMatch[2] ? urlMatch[2].split('-')[0].toUpperCase() : '';
+        if (keyPart) {
+          return { name: keyPart, base, key: keyPart, repo: '', matched: true };
+        }
+      }
+
+      // 2. Clean GitHub URL or org/repo string
+      const cleaned = raw.replace(/^https?:\/\/github\.com\//i, '').replace(/^@/, '').replace(/\/+$/, '').toLowerCase();
+
+      // Exact alias or key match
+      for (const b of JIRA_DIRECTORY) {
+        if (
+          b.key.toLowerCase() === cleaned ||
+          b.repo.toLowerCase() === cleaned ||
+          b.name.toLowerCase() === cleaned ||
+          b.aliases.includes(cleaned)
+        ) {
+          return { ...b, matched: true };
+        }
+      }
+
+      // Substring / repo-name match (e.g. "picard" inside "musicbrainz/picard")
+      const shortPart = cleaned.includes('/') ? cleaned.split('/')[1] : cleaned;
+      for (const b of JIRA_DIRECTORY) {
+        if (
+          b.aliases.some(a => a === shortPart || cleaned.includes(a)) ||
+          b.name.toLowerCase().includes(cleaned) ||
+          b.repo.toLowerCase().endsWith(`/${shortPart}`)
+        ) {
+          return { ...b, matched: true };
+        }
+      }
+
+      // Apache org fallback: apache/<project> -> issues.apache.org/jira with PROJECT key
+      if (cleaned.startsWith('apache/')) {
+        const proj = cleaned.split('/')[1].replace(/[^a-z0-9]/gi, '').toUpperCase();
+        return { name: `Apache ${proj}`, base: 'https://issues.apache.org/jira', key: proj, repo: cleaned, matched: true };
+      }
+
+      // MetaBrainz org fallback: metabrainz/<project> -> tickets.metabrainz.org
+      if (cleaned.startsWith('metabrainz/') || cleaned.startsWith('musicbrainz/')) {
+        const proj = cleaned.split('/')[1].replace(/[^a-z0-9]/gi, '').toUpperCase();
+        return { name: `MetaBrainz ${proj}`, base: 'https://tickets.metabrainz.org', key: proj, repo: `metabrainz/${cleaned.split('/')[1]}`, matched: true };
+      }
+
+      // Unrecognized custom org/repo — mark for auto-discovery via GitHub API on Snipe!
+      const guessKey = shortPart.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12) || 'PROJECT';
+      return {
+        name: raw,
+        base: `https://${shortPart.replace(/[^a-z0-9-]/gi, '')}.atlassian.net`,
+        key: guessKey,
+        repo: cleaned.includes('/') ? cleaned : '',
+        rawQuery: cleaned,
+        matched: false
+      };
+    }
+
+    // Auto-discover Jira URL + Project Key from GitHub repo metadata & recent PRs for unknown orgs/repos
+    async function autoDiscoverJiraForRepo(board) {
+      if (board.matched || !board.rawQuery) return board;
+      if (state.jiraDiscoverCache[board.rawQuery]) return state.jiraDiscoverCache[board.rawQuery];
+
+      const budget = consumeRateBudget(1);
+      if (!budget.ok) return board;
+
+      try {
+        let targetRepo = board.repo;
+        if (!targetRepo) {
+          // Search GitHub for the top repo matching this org or project name
+          const q = encodeURIComponent(board.rawQuery);
+          const sr = await fetch(`https://api.github.com/search/repositories?q=${q}&sort=stars&per_page=1`, { headers: ghHeaders() });
+          if (sr.ok) {
+            const sd = await sr.json();
+            if (sd.items && sd.items[0]) targetRepo = sd.items[0].full_name;
+          }
+        }
+        if (!targetRepo) return board;
+
+        // Inspect recent open/closed PRs for Jira ticket keys (e.g. "PICARD-2812: Fix...")
+        const prRes = await fetch(`https://api.github.com/repos/${targetRepo}/pulls?state=all&per_page=20`, { headers: ghHeaders() });
+        if (prRes.ok) {
+          const prs = await prRes.json();
+          const keyCounts = {};
+          let foundUrl = null;
+          for (const pr of (Array.isArray(prs) ? prs : [])) {
+            const text = `${pr.title || ''} ${(pr.body || '').slice(0, 600)}`;
+            const urlM = text.match(/(https?:\/\/[^\s)"'<>]+)\/browse\/([A-Z]{2,12})-\d+/i);
+            if (urlM) {
+              foundUrl = { base: urlM[1].replace(/\/+$/, ''), key: urlM[2].toUpperCase() };
+              break;
+            }
+            const km = text.match(/\b([A-Z]{2,12})-\d{2,7}\b/);
+            if (km) {
+              const prefix = km[1];
+              keyCounts[prefix] = (keyCounts[prefix] || 0) + 1;
+            }
+          }
+
+          if (foundUrl) {
+            const discovered = { name: targetRepo, base: foundUrl.base, key: foundUrl.key, repo: targetRepo, matched: true };
+            state.jiraDiscoverCache[board.rawQuery] = discovered;
+            return discovered;
+          }
+
+          const topPrefix = Object.entries(keyCounts).sort((a, b) => b[1] - a[1])[0];
+          if (topPrefix && KNOWN_JIRA_PREFIXES[topPrefix[0]]) {
+            const discovered = { name: targetRepo, base: KNOWN_JIRA_PREFIXES[topPrefix[0]], key: topPrefix[0], repo: targetRepo, matched: true };
+            state.jiraDiscoverCache[board.rawQuery] = discovered;
+            return discovered;
+          }
+        }
+
+        const fallback = { ...board, repo: targetRepo };
+        state.jiraDiscoverCache[board.rawQuery] = fallback;
+        return fallback;
+      } catch (e) {
+        return board;
+      }
+    }
+
+    function updateJiraResolvedBadge(board) {
+      const badge = el('jiraResolvedBadge');
+      if (!badge) return;
+      const host = board.base.replace(/^https?:\/\//i, '');
+      badge.textContent = board.matched
+        ? `${board.key} · ${host}`
+        : `Will auto-detect Jira for "${board.name}"`;
     }
 
     function repoFromUrl(url) {
       return String(url || '').split('/repos/')[1] || 'unknown/repo';
     }
 
+    function detectJiraLink(title, body) {
+      const text = `${title || ''} ${(body || '').slice(0, 900)}`;
+      const urlMatch = text.match(/https?:\/\/[^\s)"'<>]+\/browse\/([A-Z]{2,12}-\d{1,7})\b/i);
+      if (urlMatch) {
+        return { key: urlMatch[1].toUpperCase(), url: urlMatch[0] };
+      }
+      const keyMatch = text.match(/\b([A-Z]{2,12}-\d{2,7})\b/);
+      if (!keyMatch) return null;
+      const key = keyMatch[1];
+      const prefix = key.split('-')[0];
+      const base = KNOWN_JIRA_PREFIXES[prefix];
+      if (!base) return null;
+      return { key, url: `${base}/browse/${key}` };
+    }
+
     function classifyAuthor(assoc) {
       if (MAINTAINER_ROLES.has(assoc)) {
-        return { kind: 'maintainer', label: 'Maintainer', cls: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30', pts: 28 };
+        return { kind: 'maintainer', label: 'Maintainer', cls: 'bg-[#c9a555]/15 text-[#e5cc90] border-[#c9a555]/35', pts: 28 };
       }
       if (assoc === 'CONTRIBUTOR') {
-        return { kind: 'contributor', label: 'Long-time Contributor', cls: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/30', pts: 20 };
+        return { kind: 'contributor', label: 'Long-Time Contributor', cls: 'bg-emerald-500/12 text-emerald-300 border-emerald-400/25', pts: 20 };
       }
-      return { kind: 'community', label: 'Community', cls: 'bg-slate-800 text-slate-400 border-slate-700', pts: 6 };
+      return { kind: 'community', label: 'Community', cls: 'bg-zinc-900 text-zinc-400 border-zinc-700', pts: 6 };
+    }
+
+    function classifyJiraReporter(item, reporterCounts) {
+      const f = item.fields || {};
+      const rep = f.reporter || {};
+      const id = (rep.accountId || rep.name || rep.displayName || '').toLowerCase();
+      const count = id ? (reporterCounts[id] || 1) : 1;
+      const nameStr = String(rep.displayName || rep.name || '').toLowerCase();
+
+      if (count >= 3 || /admin|maintainer|lead|bot/.test(nameStr)) {
+        return { kind: 'maintainer', label: 'Maintainer', cls: 'bg-[#c9a555]/15 text-[#e5cc90] border-[#c9a555]/35', pts: 26 };
+      }
+      if (count === 2) {
+        return { kind: 'contributor', label: 'Long-Time Contributor', cls: 'bg-emerald-500/12 text-emerald-300 border-emerald-400/25', pts: 18 };
+      }
+      return { kind: 'community', label: 'Community', cls: 'bg-zinc-900 text-zinc-400 border-zinc-700', pts: 8 };
     }
 
     function scoreIssue(issue, audit) {
@@ -276,7 +810,7 @@
       const age = daysAgo(issue.created_at);
       if (age <= 14) score += 16;
       else if (age <= 45) score += 10;
-      else if (age > 120) score -= 10;
+      else if (age > 120) score -= 8;
 
       if ((issue.body || '').trim().length >= 160) score += 10;
 
@@ -290,55 +824,144 @@
       return { score: Math.max(5, Math.min(99, Math.round(score))), auth };
     }
 
-    async function runSearch() {
-      const org = getSelectedOrg();
-      const lang = el('langSelect').value;
-      const zeroComments = el('zeroCommentsToggle').checked;
+    function scoreJiraIssue(item, auth, audit) {
+      let score = 24 + auth.pts;
+      const f = item.fields || {};
+      const commentsCount = f.comment && typeof f.comment.total === 'number' ? f.comment.total : 0;
+      if (commentsCount === 0) score += 20;
+      else if (commentsCount <= 2) score += 10;
+
+      const age = daysAgo(f.created);
+      if (age <= 14) score += 16;
+      else if (age <= 45) score += 10;
+      else if (age > 180) score -= 8;
+
+      const labels = Array.isArray(f.labels) ? f.labels.map(l => String(l).toLowerCase()) : [];
+      if (labels.some(l => /newbie|starter|good-first|beginner|easyfix|gsoc/.test(l))) score += 10;
+
+      if (audit) {
+        if (audit.mergeRate >= 70) score += 8;
+        else if (audit.mergeRate < 35) score -= 12;
+        if (audit.busFactor === 1) score -= 6;
+      }
+      return Math.max(10, Math.min(99, Math.round(score)));
+    }
+
+    function buildJiraJql(board) {
+      const noOpenPr = el('noOpenPrToggle').checked;
       const goodFirst = el('goodFirstToggle').checked;
+      const issueType = el('jiraTypeSelect').value;
 
-      const days = org ? 180 : 45;
-      const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+      const parts = [
+        `project = "${board.key}"`,
+        'assignee is EMPTY',
+        noOpenPr ? 'statusCategory = "To Do"' : 'statusCategory != Done'
+      ];
+      if (issueType !== 'all') parts.push(`issuetype = "${issueType}"`);
+      if (goodFirst) parts.push('labels in ("newbie", "starter", "good-first-issue", "beginner", "easyfix")');
 
-      const q = ['is:issue', 'is:open', 'no:assignee', `created:>=${since}`];
-      if (org) q.push(`org:${org}`);
-      if (lang) q.push(`language:${lang}`);
+      return `${parts.join(' AND ')} ORDER BY created DESC`;
+    }
+
+    function buildGithubQuery(opts = {}) {
+      const target = getSelectedOrg();
+      const lang = opts.ignoreLang ? '' : el('langSelect').value;
+      const noOpenPr = el('noOpenPrToggle').checked;
+      const zeroComments = opts.ignoreComments ? false : el('zeroCommentsToggle').checked;
+      const goodFirst = opts.ignoreGoodFirst ? false : el('goodFirstToggle').checked;
+
+      const q = ['is:issue', 'is:open', 'no:assignee'];
+      if (noOpenPr) q.push('-linked:pr');
+      if (target) {
+        // Support both full owner/repo AND org names cleanly!
+        q.push(target.includes('/') ? `repo:${target}` : `org:${target}`);
+      } else {
+        const since = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+        q.push(`created:>=${since}`);
+      }
+      if (lang && !target.includes('/')) q.push(`language:${lang}`);
       if (goodFirst) q.push('label:"good first issue"');
       if (zeroComments) q.push('comments:0');
+      return { queryKey: q.join(' '), target };
+    }
 
-      const queryKey = q.join(' ');
-      el('errorBanner').classList.add('hidden');
+    function markSnipeDirty(dirty) {
+      const btn = el('snipeBtn');
+      if (!btn || btn.disabled) return;
+      btn.textContent = dirty ? 'Snipe •' : 'Snipe';
+    }
 
-      // Serve instantly from cache if same query was already fetched
-      if (state.searchCache[queryKey]) {
-        state.rawIssues = state.searchCache[queryKey];
-        renderIssues();
-        return;
-      }
-
+    async function fetchGithubQuery(queryKey) {
+      if (state.searchCache[queryKey]) return state.searchCache[queryKey];
       const budget = consumeRateBudget(1);
       if (!budget.ok) {
-        el('errorMsg').textContent = `Hourly search limit reached (${getHourlyLimit()}/hr). Cached searches still work, or try again in ~${budget.waitMins} min.`;
-        el('errorBanner').classList.remove('hidden');
-        el('statusText').textContent = 'Hourly limit reached';
-        return;
+        throw new Error(`Hourly search limit reached (${getHourlyLimit()}/hr). Try again in ~${budget.waitMins} min.`);
       }
+      const url = `https://api.github.com/search/issues?q=${encodeURIComponent(queryKey)}&sort=created&order=desc&per_page=30`;
+      const res = await fetch(url, { headers: ghHeaders() });
+      if (!res.ok) {
+        if (res.status === 403) {
+          throw new Error('GitHub paused rapid searches for a few seconds — wait ~20s and click Snipe again.');
+        }
+        throw new Error(`Could not load issues right now (${res.status}).`);
+      }
+      const data = await res.json();
+      const items = (data.items || []).filter(i => !i.pull_request);
+      state.searchCache[queryKey] = items;
+      return items;
+    }
+
+    async function fetchRepoOpenPrKeys(repo, projectKey) {
+      if (!repo) return new Set();
+      const cacheKey = `${repo}::${projectKey}`;
+      if (state.openPrCache[cacheKey]) return state.openPrCache[cacheKey];
+
+      const budget = consumeRateBudget(1);
+      if (!budget.ok) return new Set();
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=100`, { headers: ghHeaders() });
+        if (!res.ok) return new Set();
+        const prs = await res.json();
+        const keys = new Set();
+        const re = new RegExp(`\\b${projectKey}-\\d+\\b`, 'gi');
+        for (const pr of (Array.isArray(prs) ? prs : [])) {
+          const hay = `${pr.title || ''} ${(pr.head && pr.head.ref) || ''}`;
+          const matches = hay.match(re) || [];
+          matches.forEach(k => keys.add(k.toUpperCase()));
+        }
+        state.openPrCache[cacheKey] = keys;
+        return keys;
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    async function runSearch() {
+      const { queryKey, target } = buildGithubQuery();
+      el('errorBanner').classList.add('hidden');
+      markSnipeDirty(false);
+      updateOrgJiraJump();
+      state.autoWidenedNote = '';
 
       el('snipeBtn').disabled = true;
       el('snipeBtn').textContent = 'Sniping...';
-      el('statusText').textContent = org ? `Searching ${org}...` : 'Searching GitHub...';
+      el('statusText').textContent = target ? `Searching ${target}...` : 'Searching GitHub...';
 
       try {
-        const url = `https://api.github.com/search/issues?q=${encodeURIComponent(queryKey)}&sort=created&order=desc&per_page=30`;
-        const res = await fetch(url, { headers: ghHeaders() });
-        if (!res.ok) {
-          if (res.status === 403) {
-            throw new Error('GitHub paused rapid searches for a few seconds — wait ~20s and click Snipe again.');
+        let items = await fetchGithubQuery(queryKey);
+
+        if (target && items.length < 5 && (el('goodFirstToggle').checked || el('zeroCommentsToggle').checked)) {
+          const wide = buildGithubQuery({ ignoreGoodFirst: true, ignoreComments: true });
+          if (wide.queryKey !== queryKey) {
+            const widerItems = await fetchGithubQuery(wide.queryKey);
+            if (widerItems.length > items.length) {
+              state.autoWidenedNote = `Auto-widened beyond strict labels/0-comments (${items.length} strict → ${widerItems.length} open in ${target})`;
+              items = widerItems;
+            }
           }
-          throw new Error(`Could not load issues right now (${res.status}).`);
         }
-        const data = await res.json();
-        const items = data.items || [];
-        state.searchCache[queryKey] = items;
+
         state.rawIssues = items;
         renderIssues();
       } catch (err) {
@@ -348,6 +971,104 @@
       } finally {
         el('snipeBtn').disabled = false;
         el('snipeBtn').textContent = 'Snipe';
+      }
+    }
+
+    function renderJiraBridgeCard(board, jql, apiUrl, wasBlocked) {
+      const webUrl = `${board.base}/issues/?jql=${encodeURIComponent(jql)}`;
+      const curlCmd = `curl -s "${apiUrl}" | pbcopy`;
+      el('statusText').textContent = wasBlocked ? 'CORS blocked — use bridge' : `${board.name} ready`;
+
+      el('issuesList').innerHTML = `
+        <div class="liquid-glass rounded-3xl p-6 sm:p-7 space-y-5">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#c9a555]/15 border border-[#c9a555]/30 text-[#dfc382] text-xs font-semibold">
+              ${wasBlocked ? 'JIRA CORS BRIDGE' : 'JIRA TRACKER READY'}
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              ${wasBlocked
+                ? `${esc(board.name)} (${esc(board.key)}) blocks direct browser fetches`
+                : `Track unclaimed ${esc(board.name)} (${esc(board.key)}) tickets`}
+            </h2>
+            <p class="text-sm text-zinc-300 leading-relaxed">
+              ${wasBlocked
+                ? `Public Jira servers block cross-origin browser requests unless routed through a proxy. Open the filtered Jira board in one click, or copy the curl command and paste the JSON to auto-hide tickets that already have an open PR on ${esc(board.repo || 'GitHub')}.`
+                : `Open the filtered Jira board in one click, or copy the 1-line Mac curl command and paste/upload the JSON here to cross-check against open PRs on ${esc(board.repo || 'GitHub')}.`}
+            </p>
+          </div>
+
+          <div class="bg-[#09090c]/90 border border-[#c9a555]/20 rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Live JQL · ${esc(board.base.replace(/^https?:\/\//i, ''))}</span>
+              <button type="button" id="copyJqlOnlyBtn" class="text-xs font-semibold text-[#dfc382] hover:text-white underline">Copy JQL</button>
+            </div>
+            <code class="block text-xs sm:text-sm mono text-[#e5cc90] break-all">${esc(jql)}</code>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="${esc(webUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-sm font-bold gold-btn transition">
+              Open ${esc(board.key)} on Jira ↗
+            </a>
+            <button type="button" id="copyJiraCurlBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#c9a555]/10 hover:bg-[#c9a555]/20 border border-[#c9a555]/30 text-[#e5cc90] transition">
+              Copy curl Command
+            </button>
+            <button type="button" id="pasteJiraJsonBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 transition">
+              Paste / Upload JSON
+            </button>
+          </div>
+        </div>`;
+
+      el('copyJqlOnlyBtn').addEventListener('click', () => copyText(jql, 'Copied JQL'));
+      el('copyJiraCurlBtn').addEventListener('click', () => copyText(curlCmd, 'Copied curl command (pipes JSON to clipboard)'));
+      el('pasteJiraJsonBtn').addEventListener('click', openJiraModal);
+    }
+
+    async function runJiraSearch() {
+      let board = resolveJiraBoardSync(el('jiraQueryInput').value);
+      el('errorBanner').classList.add('hidden');
+      el('snipeJiraBtn').disabled = true;
+      el('snipeJiraBtn').textContent = 'Sniping...';
+
+      if (!board.matched) {
+        el('statusText').textContent = `Auto-detecting Jira for ${board.name}...`;
+        board = await autoDiscoverJiraForRepo(board);
+      }
+
+      state.jiraBoard = board;
+      updateJiraResolvedBadge(board);
+
+      const jql = buildJiraJql(board);
+      const apiUrl = `${board.base}/rest/api/2/search?jql=${encodeURIComponent(jql)}&maxResults=30&fields=summary,status,assignee,reporter,created,labels,priority,comment,issuetype`;
+      const fetchUrl = state.jiraProxy ? `${state.jiraProxy}${encodeURIComponent(apiUrl)}` : apiUrl;
+
+      el('statusText').textContent = `Fetching ${board.name} Jira...`;
+
+      try {
+        let issues;
+        if (state.jiraCache[fetchUrl]) {
+          issues = state.jiraCache[fetchUrl];
+        } else {
+          const res = await fetch(fetchUrl, { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(`Jira returned HTTP ${res.status}`);
+          const data = await res.json();
+          issues = Array.isArray(data.issues) ? data.issues : [];
+          state.jiraCache[fetchUrl] = issues;
+        }
+
+        if (el('noOpenPrToggle').checked && board.repo && issues.length) {
+          el('statusText').textContent = `Cross-checking open PRs on ${board.repo}...`;
+          state.jiraOpenPrKeys = await fetchRepoOpenPrKeys(board.repo, board.key);
+        } else {
+          state.jiraOpenPrKeys = new Set();
+        }
+
+        state.jiraIssues = issues;
+        renderJiraIssues();
+      } catch (err) {
+        renderJiraBridgeCard(board, jql, apiUrl, true);
+      } finally {
+        el('snipeJiraBtn').disabled = false;
+        el('snipeJiraBtn').textContent = 'Snipe Jira';
       }
     }
 
@@ -394,10 +1115,11 @@
 
     function renderIssues() {
       const filter = el('authorFilter').value;
+      const totalFetched = state.rawIssues.length;
       let items = state.rawIssues.map(issue => {
         const repo = repoFromUrl(issue.repository_url);
         const audit = state.auditCache[repo] || null;
-        return { issue, repo, audit, ...scoreIssue(issue, audit) };
+        return { issue, repo, audit, jira: detectJiraLink(issue.title, issue.body), ...scoreIssue(issue, audit) };
       });
 
       if (filter === 'trusted') items = items.filter(x => x.auth.kind === 'maintainer' || x.auth.kind === 'contributor');
@@ -406,40 +1128,72 @@
 
       items.sort((a, b) => b.score - a.score);
 
-      el('statusText').textContent = `${items.length} high-signal issues found`;
+      const prNote = el('noOpenPrToggle').checked ? ' · no open PRs' : '';
+      el('statusText').textContent = `${items.length} issues${prNote}`;
+
+      const widenedBanner = state.autoWidenedNote ? `
+        <div class="liquid-glass rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-[#dfc382] flex items-center justify-between gap-3">
+          <span>${esc(state.autoWidenedNote)}</span>
+        </div>` : '';
 
       if (!items.length) {
+        const target = getSelectedOrg();
+        const jiraHint = ORG_TO_JIRA_QUERY[target]
+          ? `<button type="button" id="emptyJiraJumpBtn" class="mt-4 ml-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#c9a555]/15 hover:bg-[#c9a555]/25 border border-[#c9a555]/35 text-[#e5cc90] transition">Check ${esc(target)} on Jira →</button>`
+          : '';
+        const showAllBtn = totalFetched > 0 && filter !== 'all'
+          ? `<button type="button" id="showAllAuthorsBtn" class="mt-4 px-4 py-2 rounded-xl text-sm font-bold gold-btn transition">Show all ${totalFetched} fetched issues (Anyone)</button>`
+          : '';
         el('issuesList').innerHTML = `
-          <div class="glass-card border border-indigo-400/20 rounded-3xl p-10 text-center text-base text-slate-400">
-            No matching issues for this filter. Try unchecking <strong class="text-slate-200">good first issue</strong> or switching <strong class="text-slate-200">Raised By</strong> to <em class="text-slate-200">Anyone</em>, then hit <strong class="text-violet-300">Snipe</strong>.
+          ${widenedBanner}
+          <div class="liquid-glass rounded-3xl p-10 text-center text-base text-zinc-400">
+            <p>No open GitHub issues matched this filter${target === 'metabrainz/picard' ? ' (MusicBrainz Picard tracks its issues on Jira!)' : ''}.</p>
+            <div class="flex flex-wrap justify-center items-center">${showAllBtn}${jiraHint}</div>
           </div>`;
+        const btn = el('showAllAuthorsBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            el('authorFilter').value = 'all';
+            renderIssues();
+          });
+        }
+        const jBtn = el('emptyJiraJumpBtn');
+        if (jBtn) {
+          jBtn.addEventListener('click', () => switchSource('jira', ORG_TO_JIRA_QUERY[target]));
+        }
         return;
       }
 
-      el('issuesList').innerHTML = items.map(({ issue, repo, audit, score, auth }) => {
+      el('issuesList').innerHTML = widenedBanner + items.map(({ issue, repo, audit, jira, score, auth }) => {
         const scoreCls = score >= 75
-          ? 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 text-emerald-300 border-emerald-400/40'
+          ? 'bg-[#c9a555]/15 text-[#e5cc90] border-[#c9a555]/40'
           : score >= 55
-            ? 'bg-amber-500/15 text-amber-300 border-amber-400/35'
-            : 'bg-slate-800 text-slate-300 border-slate-700';
+            ? 'bg-zinc-900/90 text-zinc-200 border-zinc-700'
+            : 'bg-zinc-950 text-zinc-400 border-zinc-800';
+
+        const jiraBadge = jira ? `
+          <a href="${esc(jira.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-0.5 rounded-full bg-[#c9a555]/12 border border-[#c9a555]/35 text-[#dfc382] hover:text-white text-xs font-semibold mono transition">
+            Jira: ${esc(jira.key)} ↗
+          </a>` : '';
 
         const auditRow = audit ? `
-          <div class="mt-4 pt-3.5 border-t border-indigo-400/15 flex flex-wrap items-center gap-6 text-sm mono">
-            <span class="text-slate-300">Bus Factor: <strong class="${audit.busFactor === 1 ? 'text-rose-400' : 'text-emerald-400'}">${audit.busFactor}</strong> <span class="text-slate-500">(${audit.topShare}% top dev)</span></span>
-            <span class="text-slate-300">PR Merge Rate: <strong class="text-cyan-300">${audit.mergeRate}%</strong></span>
-            <span class="text-slate-300">Median Merge: <strong class="text-violet-300">${fmtMedian(audit.medianHours)}</strong></span>
+          <div class="mt-4 pt-3.5 border-t border-[#c9a555]/15 flex flex-wrap items-center gap-6 text-sm mono">
+            <span class="text-zinc-300">Bus Factor: <strong class="${audit.busFactor === 1 ? 'text-rose-400' : 'text-emerald-400'}">${audit.busFactor}</strong> <span class="text-zinc-500">(${audit.topShare}% top dev)</span></span>
+            <span class="text-zinc-300">PR Merge Rate: <strong class="text-[#e5cc90]">${audit.mergeRate}%</strong></span>
+            <span class="text-zinc-300">Median Merge: <strong class="text-zinc-100">${fmtMedian(audit.medianHours)}</strong></span>
           </div>` : '';
 
         return `
-        <article class="glass-card border border-indigo-400/20 hover:border-violet-400/50 rounded-3xl p-5 sm:p-6 transition shadow-lg shadow-black/20">
+        <article class="liquid-glass issue-card rounded-3xl p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div class="min-w-0 flex-1 space-y-2">
               <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
-                <span class="mono font-medium text-cyan-300">${esc(repo)}</span>
+                <span class="mono font-medium text-[#dfc382]">${esc(repo)}</span>
                 <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${auth.cls}">${auth.label}</span>
-                <span class="text-slate-500">${fmtAge(issue.created_at)}</span>
+                ${jiraBadge}
+                <span class="text-zinc-500">${fmtAge(issue.created_at)}</span>
               </div>
-              <a href="${esc(issue.html_url)}" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-lg font-semibold text-white hover:text-violet-300 transition leading-snug">
+              <a href="${esc(issue.html_url)}" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-lg font-semibold text-[#f7f5f0] hover:text-[#e5cc90] transition leading-snug">
                 ${esc(issue.title)}
               </a>
             </div>
@@ -448,7 +1202,7 @@
               <span class="px-3 py-1.5 rounded-xl border mono text-sm font-bold ${scoreCls}" title="Estimated merge likelihood">
                 ${score}% match
               </span>
-              <button type="button" data-audit="${esc(repo)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-indigo-200 transition">
+              <button type="button" data-audit="${esc(repo)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#c9a555]/10 hover:bg-[#c9a555]/20 border border-[#c9a555]/30 text-[#e5cc90] transition">
                 ${audit ? 'Audited ✓' : 'Bus Factor'}
               </button>
             </div>
@@ -458,20 +1212,264 @@
       }).join('');
     }
 
-    // Events (No auto-spam on every dropdown change — only when Snipe is clicked!)
+    function renderJiraIssues() {
+      const board = state.jiraBoard;
+      const noOpenPr = el('noOpenPrToggle').checked;
+      const zeroComments = el('zeroCommentsToggle').checked;
+      const authorFilter = el('jiraAuthorFilter').value;
+      const audit = board.repo ? (state.auditCache[board.repo] || null) : null;
+
+      const reporterCounts = {};
+      for (const it of state.jiraIssues) {
+        const rep = (it.fields && it.fields.reporter) || {};
+        const id = (rep.accountId || rep.name || rep.displayName || '').toLowerCase();
+        if (id) reporterCounts[id] = (reporterCounts[id] || 0) + 1;
+      }
+
+      let hiddenPr = 0;
+      const preAuthor = [];
+      for (const item of state.jiraIssues) {
+        const key = String(item.key || '').toUpperCase();
+        const f = item.fields || {};
+        const statusName = String((f.status && f.status.name) || '').toLowerCase();
+        const statusCat = String((f.status && f.status.statusCategory && f.status.statusCategory.key) || '').toLowerCase();
+
+        if (noOpenPr) {
+          if (state.jiraOpenPrKeys.has(key) || statusCat === 'indeterminate' || /progress|review|patch|pull request/.test(statusName)) {
+            hiddenPr++;
+            continue;
+          }
+        }
+        if (zeroComments) {
+          const totalComments = f.comment && typeof f.comment.total === 'number' ? f.comment.total : 0;
+          if (totalComments > 0) continue;
+        }
+        const auth = classifyJiraReporter(item, reporterCounts);
+        preAuthor.push({ item, auth, score: scoreJiraIssue(item, auth, audit) });
+      }
+
+      let items = preAuthor;
+      if (authorFilter === 'trusted') items = items.filter(x => x.auth.kind === 'maintainer' || x.auth.kind === 'contributor');
+      else if (authorFilter === 'maintainer') items = items.filter(x => x.auth.kind === 'maintainer');
+      else if (authorFilter === 'contributor') items = items.filter(x => x.auth.kind === 'contributor');
+
+      items.sort((a, b) => b.score - a.score);
+
+      const hiddenNote = hiddenPr > 0 ? ` (${hiddenPr} with open PR hidden)` : '';
+      el('statusText').textContent = `${items.length} Jira issues${hiddenNote}`;
+
+      if (!items.length) {
+        const showAllBtn = preAuthor.length > 0 && authorFilter !== 'all'
+          ? `<button type="button" id="showAllJiraAuthorsBtn" class="mt-4 px-4 py-2 rounded-xl text-sm font-bold gold-btn transition">Show all ${preAuthor.length} Jira issues (Anyone)</button>`
+          : '';
+        el('issuesList').innerHTML = `
+          <div class="liquid-glass rounded-3xl p-10 text-center text-base text-zinc-400">
+            <p>No matching Jira issues left after filtering${hiddenNote}. Try switching <strong class="text-zinc-200">Raised By</strong> to <em class="text-[#dfc382]">Anyone</em> or unchecking <strong class="text-zinc-200">0 comments only</strong>.</p>
+            ${showAllBtn}
+          </div>`;
+        const btn = el('showAllJiraAuthorsBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            el('jiraAuthorFilter').value = 'all';
+            renderJiraIssues();
+          });
+        }
+        return;
+      }
+
+      el('issuesList').innerHTML = items.map(({ item, auth, score }) => {
+        const f = item.fields || {};
+        const key = item.key || 'TICKET';
+        const url = `${board.base}/browse/${key}`;
+        const status = (f.status && f.status.name) || 'Open';
+        const type = (f.issuetype && f.issuetype.name) || 'Issue';
+        const priority = (f.priority && f.priority.name) || '';
+
+        const scoreCls = score >= 75
+          ? 'bg-[#c9a555]/15 text-[#e5cc90] border-[#c9a555]/40'
+          : score >= 55
+            ? 'bg-zinc-900/90 text-zinc-200 border-zinc-700'
+            : 'bg-zinc-950 text-zinc-400 border-zinc-800';
+
+        const auditRow = audit ? `
+          <div class="mt-4 pt-3.5 border-t border-[#c9a555]/15 flex flex-wrap items-center gap-6 text-sm mono">
+            <span class="text-zinc-300">Repo: <strong class="text-[#dfc382]">${esc(board.repo)}</strong></span>
+            <span class="text-zinc-300">Bus Factor: <strong class="${audit.busFactor === 1 ? 'text-rose-400' : 'text-emerald-400'}">${audit.busFactor}</strong></span>
+            <span class="text-zinc-300">PR Merge Rate: <strong class="text-[#e5cc90]">${audit.mergeRate}%</strong></span>
+            <span class="text-zinc-300">Median Merge: <strong class="text-zinc-100">${fmtMedian(audit.medianHours)}</strong></span>
+          </div>` : '';
+
+        return `
+        <article class="liquid-glass issue-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="min-w-0 flex-1 space-y-2">
+              <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#c9a555]/15 border border-[#c9a555]/35 text-[#e5cc90] text-xs font-semibold mono">${esc(key)}</span>
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${auth.cls}">${auth.label}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-medium">${esc(status)}</span>
+                <span class="text-zinc-400 text-xs">${esc(type)}${priority ? ` · ${esc(priority)}` : ''}</span>
+                <span class="text-zinc-500">${fmtAge(f.created)}</span>
+              </div>
+              <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-lg font-semibold text-[#f7f5f0] hover:text-[#e5cc90] transition leading-snug">
+                ${esc(f.summary || 'Untitled Jira ticket')}
+              </a>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="px-3 py-1.5 rounded-xl border mono text-sm font-bold ${scoreCls}">
+                ${score}% match
+              </span>
+              ${board.repo ? `
+              <button type="button" data-audit="${esc(board.repo)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#c9a555]/10 hover:bg-[#c9a555]/20 border border-[#c9a555]/30 text-[#e5cc90] transition">
+                ${audit ? 'Audited ✓' : 'Bus Factor'}
+              </button>` : ''}
+            </div>
+          </div>
+          ${auditRow}
+        </article>`;
+      }).join('');
+    }
+
+    function refreshJiraPreview() {
+      const board = resolveJiraBoardSync(el('jiraQueryInput').value);
+      state.jiraBoard = board;
+      updateJiraResolvedBadge(board);
+      if (state.jiraIssues.length) {
+        renderJiraIssues();
+      } else {
+        const jql = buildJiraJql(board);
+        const apiUrl = `${board.base}/rest/api/2/search?jql=${encodeURIComponent(jql)}&maxResults=30&fields=summary,status,assignee,reporter,created,labels,priority,comment,issuetype`;
+        renderJiraBridgeCard(board, jql, apiUrl, false);
+      }
+    }
+
+    function switchSource(src, presetJiraQuery) {
+      if (state.source !== src) {
+        if (state.source === 'github') state.ghGoodFirst = el('goodFirstToggle').checked;
+        else state.jiraGoodFirst = el('goodFirstToggle').checked;
+      }
+
+      state.source = src;
+      const isJira = src === 'jira';
+
+      el('tabGithub').className = isJira
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold text-zinc-400 hover:text-[#e5cc90] transition'
+        : 'px-4 py-2 rounded-xl text-sm font-bold gold-btn transition';
+      el('tabJira').className = isJira
+        ? 'px-4 py-2 rounded-xl text-sm font-bold gold-btn transition'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold text-zinc-400 hover:text-[#e5cc90] transition';
+
+      el('githubControls').classList.toggle('hidden', isJira);
+      el('jiraControls').classList.toggle('hidden', !isJira);
+      el('openJiraSettingsBtn').classList.toggle('hidden', !isJira);
+      el('goodFirstLabel').textContent = isJira ? 'Starter / newbie label' : 'good first issue';
+      el('goodFirstToggle').checked = isJira ? state.jiraGoodFirst : state.ghGoodFirst;
+      el('errorBanner').classList.add('hidden');
+      updateOrgJiraJump();
+
+      if (isJira) {
+        if (presetJiraQuery) {
+          el('jiraQueryInput').value = presetJiraQuery;
+          state.jiraIssues = [];
+        }
+        if (state.jiraIssues.length) renderJiraIssues();
+        else if (state.jiraProxy) runJiraSearch();
+        else refreshJiraPreview();
+      } else {
+        if (state.rawIssues.length) renderIssues();
+        else runSearch();
+      }
+    }
+
+    function openJiraModal() {
+      el('jiraProxyInput').value = state.jiraProxy;
+      el('jiraJsonInput').value = '';
+      el('jiraModal').classList.remove('hidden');
+    }
+
+    function closeJiraModal() {
+      el('jiraModal').classList.add('hidden');
+    }
+
+    // Events
+    el('tabGithub').addEventListener('click', () => switchSource('github'));
+    el('tabJira').addEventListener('click', () => switchSource('jira'));
+
+    el('orgJiraJumpBtn').addEventListener('click', () => {
+      const q = el('orgJiraJumpBtn').dataset.query;
+      switchSource('jira', q);
+    });
+
     el('orgSelect').addEventListener('change', () => {
-      const isCustom = el('orgSelect').value === '__custom__';
+      const val = el('orgSelect').value;
+      const isCustom = val === '__custom__';
       el('customOrgInput').classList.toggle('hidden', !isCustom);
       if (isCustom) el('customOrgInput').focus();
+      if (val && !state.userPickedLang && el('langSelect').value === 'python') {
+        el('langSelect').value = '';
+      }
+      updateOrgJiraJump();
+      markSnipeDirty(true);
+    });
+
+    el('langSelect').addEventListener('change', () => {
+      state.userPickedLang = true;
+      markSnipeDirty(true);
+    });
+
+    el('jiraQueryInput').addEventListener('input', () => {
+      state.jiraIssues = [];
+      refreshJiraPreview();
+    });
+
+    document.querySelectorAll('button[data-jira-chip]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el('jiraQueryInput').value = btn.dataset.jiraChip;
+        state.jiraIssues = [];
+        if (state.jiraProxy) runJiraSearch();
+        else refreshJiraPreview();
+      });
+    });
+
+    el('jiraTypeSelect').addEventListener('change', () => {
+      state.jiraIssues = [];
+      refreshJiraPreview();
+    });
+
+    el('jiraAuthorFilter').addEventListener('change', () => {
+      if (state.source === 'jira' && state.jiraIssues.length) renderJiraIssues();
     });
 
     el('searchForm').addEventListener('submit', e => {
       e.preventDefault();
-      runSearch();
+      if (state.source === 'jira') runJiraSearch();
+      else runSearch();
     });
 
-    // Filtering by author is 100% instant & client-side (zero API calls!)
-    el('authorFilter').addEventListener('change', renderIssues);
+    el('authorFilter').addEventListener('change', () => {
+      if (state.source === 'github') renderIssues();
+    });
+
+    function onToggleChange() {
+      if (state.source === 'jira') {
+        if (state.jiraIssues.length) renderJiraIssues();
+        else refreshJiraPreview();
+      } else {
+        const { queryKey } = buildGithubQuery();
+        if (state.searchCache[queryKey]) {
+          state.rawIssues = state.searchCache[queryKey];
+          state.autoWidenedNote = '';
+          markSnipeDirty(false);
+          renderIssues();
+        } else {
+          markSnipeDirty(true);
+        }
+      }
+    }
+
+    el('noOpenPrToggle').addEventListener('change', onToggleChange);
+    el('zeroCommentsToggle').addEventListener('change', onToggleChange);
+    el('goodFirstToggle').addEventListener('change', onToggleChange);
 
     el('issuesList').addEventListener('click', async e => {
       const btn = e.target.closest('button[data-audit]');
@@ -481,7 +1479,8 @@
       btn.textContent = 'Checking...';
       try {
         await fetchAudit(repo);
-        renderIssues();
+        if (state.source === 'jira') renderJiraIssues();
+        else renderIssues();
       } catch (err) {
         showToast(err.message || 'Audit paused');
         btn.disabled = false;
@@ -489,7 +1488,7 @@
       }
     });
 
-    // Optional Token Modal (only opened from banner if needed)
+    // GitHub Token Modal
     const closeToken = () => el('tokenModal').classList.add('hidden');
     el('openTokenFromBanner').addEventListener('click', () => {
       el('tokenInput').value = state.token;
@@ -501,7 +1500,8 @@
       state.token = el('tokenInput').value.trim();
       try { localStorage.setItem('oss_sniper_token', state.token); } catch (e) {}
       closeToken();
-      updateQuotaUI(); showToast(state.token ? 'Higher limit unlocked (500/hr)!' : 'Token cleared');
+      updateQuotaUI();
+      showToast(state.token ? 'Higher limit unlocked (500/hr)!' : 'Token cleared');
     });
     el('removeTokenBtn').addEventListener('click', () => {
       state.token = '';
@@ -511,7 +1511,67 @@
       showToast('Token cleared');
     });
 
+    // Jira Proxy / JSON Modal
+    el('openJiraSettingsBtn').addEventListener('click', openJiraModal);
+    el('closeJiraModalBtn').addEventListener('click', closeJiraModal);
+    el('cancelJiraModalBtn').addEventListener('click', closeJiraModal);
+    el('jiraFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { el('jiraJsonInput').value = String(reader.result || ''); };
+      reader.readAsText(file);
+    });
+    el('clearJiraProxyBtn').addEventListener('click', () => {
+      state.jiraProxy = '';
+      try { localStorage.removeItem(JIRA_PROXY_KEY); } catch (e) {}
+      el('jiraProxyInput').value = '';
+      showToast('Jira proxy cleared');
+    });
+    el('saveJiraModalBtn').addEventListener('click', async () => {
+      const proxyVal = el('jiraProxyInput').value.trim();
+      const rawJson = el('jiraJsonInput').value.trim();
+
+      state.jiraProxy = proxyVal;
+      try {
+        if (proxyVal) localStorage.setItem(JIRA_PROXY_KEY, proxyVal);
+        else localStorage.removeItem(JIRA_PROXY_KEY);
+      } catch (e) {}
+
+      if (rawJson) {
+        try {
+          const parsed = JSON.parse(rawJson);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.issues) ? parsed.issues : []);
+          if (!list.length) throw new Error('No issues found in that JSON');
+          const board = resolveJiraBoardSync(el('jiraQueryInput').value);
+          state.jiraBoard = board;
+          state.jiraIssues = list;
+          closeJiraModal();
+          if (el('noOpenPrToggle').checked && board.repo) {
+            el('statusText').textContent = `Cross-checking open PRs on ${board.repo}...`;
+            state.jiraOpenPrKeys = await fetchRepoOpenPrKeys(board.repo, board.key);
+          } else {
+            state.jiraOpenPrKeys = new Set();
+          }
+          renderJiraIssues();
+          showToast(`Loaded ${list.length} Jira issues`);
+          return;
+        } catch (err) {
+          showToast(err.message || 'Invalid Jira JSON');
+          return;
+        }
+      }
+
+      closeJiraModal();
+      showToast(proxyVal ? 'Jira proxy saved — sniping...' : 'Settings saved');
+      if (state.source === 'jira') {
+        if (proxyVal) runJiraSearch();
+        else refreshJiraPreview();
+      }
+    });
+
     try { state.token = localStorage.getItem('oss_sniper_token') || ''; } catch (e) {}
+    try { state.jiraProxy = localStorage.getItem(JIRA_PROXY_KEY) || ''; } catch (e) {}
     updateQuotaUI();
     runSearch();
   </script>
